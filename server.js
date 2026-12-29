@@ -1,4 +1,4 @@
-//
+//d
 const http = require("http");
 const KEY = process.env.ADMIN_KEY;
 if (!KEY) { console.error("Hay dat bien moi truong ADMIN_KEY"); process.exit(1); }
@@ -334,10 +334,12 @@ async function discordApi(method, path, body) {
   });
 
   if (res.status === 429) {
+  
     console.error("Status:", res.status);
-    console.error("Retry-After:", res.headers.get("retry-after"));
-    console.error("Headers:", Object.fromEntries(res.headers.entries()));
-    console.error("Body:", await res.clone().text());
+console.error("URL:", res.url);
+console.error("Retry-After:", res.headers.get("retry-after"));
+console.error("All headers:", [...res.headers.entries()]);
+console.error("Body:", await res.clone().text());
   }
 
   return res;
