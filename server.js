@@ -1,4 +1,4 @@
-
+//
 const http = require("http");
 const KEY = process.env.ADMIN_KEY;
 if (!KEY) { console.error("Hay dat bien moi truong ADMIN_KEY"); process.exit(1); }
@@ -34,41 +34,41 @@ const fs = require("fs");
 const path = require("path");
 const MODULE_DIR = path.join(__dirname, "modules");
 const MODULE_LIST = {
-  "Torment": "https://raw.githubusercontent.com/cjkdkejjfjfjcjjjcjvjtkrkko92888777/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/Torment.lua",
-  "Rupture": "https://raw.githubusercontent.com/cjkdkejjfjfjcjjjcjvjtkrkko92888777/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/Rupture.lua",
-  "Shocker": "https://raw.githubusercontent.com/cakmay227-svg/REBLAHARDCOREDI/refs/heads/main/Shocker",
-  "DeerGod": "https://raw.githubusercontent.com/cakmay227-svg/REBLAHARDCOREDI/refs/heads/main/DeerGod",
-  "Ripper": "https://raw.githubusercontent.com/cakmay227-svg/REBLAHARDCOREDI/refs/heads/main/Ripper",
-  "SilencePick": "https://raw.githubusercontent.com/PAKKALCKKWKKJXIODKRBFHHAUJCJJJSNDJ/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/SilencePick",
-  "Rebound": "https://raw.githubusercontent.com/cakmay227-svg/REBLAHARDCOREDI/refs/heads/main/Rebound",
-  "Cease": "https://raw.githubusercontent.com/cakmay227-svg/REBLAHARDCOREDI/refs/heads/main/Cease",
-  "Frostbite": "https://raw.githubusercontent.com/iccdjkkkkskskhdgdgegvbfbgncjjdudejdjvi/REBLAHARDCOREDI/refs/heads/main/Frostbite",
-  "ModifierSystem": "https://raw.githubusercontent.com/PAKKALCKKWKKJXIODKRBFHHAUJCJJJSNDJ/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/ModifierSystem.lua",
-  "RipperHidingSubroom": "https://raw.githubusercontent.com/KJXJSJJCHHCHFHDHHJCJJDKSKDKOPAPPJD/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/RipperHidingSubroom",
-  "Hidable-Table": "https://raw.githubusercontent.com/cakmay227-svg/REBLAHARDCOREDI/refs/heads/main/Hidable-Table",
-  "Hidable-Window": "https://raw.githubusercontent.com/cakmay227-svg/REBLAHARDCOREDI/refs/heads/main/Hidable-Window",
-  "MovingPrompt": "https://raw.githubusercontent.com/KJXJSJJCHHCHFHDHHJCJJDKSKDKOPAPPJD/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/MovingPrompt",
-  "Light-Model-Changer": "https://raw.githubusercontent.com/cakmay227-svg/REBLAHARDCOREDI/refs/heads/main/Light-Model-Changer",
-  "SprintBar": "https://raw.githubusercontent.com/cakmay227-svg/REBLAHARDCOREDI/refs/heads/main/SprintBar",
-  "Interacting-System": "https://raw.githubusercontent.com/PAKKALCKKWKKJXIODKRBFHHAUJCJJJSNDJ/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/Interacting-System",
-  "RushAmbush": "https://raw.githubusercontent.com/vokfhehnbfhixiusushiicshshjjjssGSHHDXGX/REBLAHARDCOREDI/refs/heads/main/RushAmbush",
-  "Eyes": "https://raw.githubusercontent.com/vokfhehnbfhixiusushiicshshjjjssGSHHDXGX/REBLAHARDCOREDI/refs/heads/main/Eyes",
-  "Limbo": "https://raw.githubusercontent.com/cakmay227-svg/REBLAHARDCOREDI/refs/heads/main/Limbo",
-  "silentrushlikea60hcfansaid": "https://raw.githubusercontent.com/KJXJSJJCHHCHFHDHHJCJJDKSKDKOPAPPJD/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/silentrushlikea60hcfansaid",
-  "Surge": "https://raw.githubusercontent.com/KJXJSJJCHHCHFHDHHJCJJDKSKDKOPAPPJD/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/Surge.lua",
-  "Singularity-2": "https://raw.githubusercontent.com/vokfhehnbfhixiusushiicshshjjjssGSHHDXGX/REBLAHARDCOREDI/refs/heads/main/Singularity-2",
-  "PrimeRipper": "https://raw.githubusercontent.com/PAKKALCKKWKKJXIODKRBFHHAUJCJJJSNDJ/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/PrimeRipper",
-  "multimonstet": "https://raw.githubusercontent.com/PAKKALCKKWKKJXIODKRBFHHAUJCJJJSNDJ/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/multimonstet", 
-  "3ARCHITECTS": "https://raw.githubusercontent.com/iccdjkkkkskskhdgdgegvbfbgncjjdudejdjvi/REBLAHARDCOREDI/refs/heads/main/3ARCHITECTS",
-  "CeaseMimic": "https://raw.githubusercontent.com/iccdjkkkkskskhdgdgegvbfbgncjjdudejdjvi/REBLAHARDCOREDI/refs/heads/main/CeaseMimic",
-  "RipperMimic": "https://raw.githubusercontent.com/iccdjkkkkskskhdgdgegvbfbgncjjdudejdjvi/REBLAHARDCOREDI/refs/heads/main/RipperMimic",
-  "ReboundMimic": "https://raw.githubusercontent.com/iccdjkkkkskskhdgdgegvbfbgncjjdudejdjvi/REBLAHARDCOREDI/refs/heads/main/ReboundMimic",
-  "HaltMimic": "https://raw.githubusercontent.com/PAKKALCKKWKKJXIODKRBFHHAUJCJJJSNDJ/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/Haltmimic",
-  "SilenceMimic": "https://raw.githubusercontent.com/PAKKALCKKWKKJXIODKRBFHHAUJCJJJSNDJ/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/SilenceMimic",
-  "DeerMimic": "https://raw.githubusercontent.com/PAKKALCKKWKKJXIODKRBFHHAUJCJJJSNDJ/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/deergodmimic",
-  "reboundbla1": "https://raw.githubusercontent.com/PAKKALCKKWKKJXIODKRBFHHAUJCJJJSNDJ/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/reboundmimic1",
-  "a60spanwritsslf": "https://raw.githubusercontent.com/PAKKALCKKWKKJXIODKRBFHHAUJCJJJSNDJ/HAXRHCHHCHCHJSJSLKKKJDPQOIJXHBS/refs/heads/main/a60spanwritsslf",
-  "Flingingstuff": "https://raw.githubusercontent.com/iccdjkkkkskskhdgdgegvbfbgncjjdudejdjvi/REBLAHARDCOREDI/refs/heads/main/Flingingstuff"
+  "Torment": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Torment.lua",
+  "Rupture": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Rupture.lua",
+  "Shocker": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Shocker",
+  "DeerGod": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/DeerGod",
+  "Ripper": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Ripper",
+  "SilencePick": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/SilencePick",
+  "Rebound": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Rebound",
+  "Cease": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Cease",
+  "Frostbite": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Frostbite",
+  "ModifierSystem": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/ModifierSystem.lua",
+  "RipperHidingSubroom": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/RipperHidingSubroom",
+  "Hidable-Table": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Hidable-Table",
+  "Hidable-Window": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Hidable-Window",
+  "MovingPrompt": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/MovingPrompt",
+  "Light-Model-Changer": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Light-Model-Changer",
+  "SprintBar": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/SprintBar",
+  "Interacting-System": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Interacting-System",
+  "RushAmbush": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/RushAmbush",
+  "Eyes": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Eyes",
+  "Limbo": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Limbo",
+  "silentrushlikea60hcfansaid": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/silentrushlikea60hcfansaid",
+  "Surge": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Surge.lua",
+  "Singularity-2": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Singularity-2",
+  "PrimeRipper": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/PrimeRipper",
+  "multimonstet": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/multimonstet", 
+  "3ARCHITECTS": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/3ARCHITECTS",
+  "CeaseMimic": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/CeaseMimic",
+  "RipperMimic": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/RipperMimic",
+  "ReboundMimic": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/ReboundMimic",
+  "HaltMimic": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Haltmimic",
+  "SilenceMimic": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/SilenceMimic",
+  "DeerMimic": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/deergodmimic",
+  "reboundbla1": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/reboundmimic1",
+  "a60spanwritsslf": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/a60spanwritsslf",
+  "Flingingstuff": "https://codeberg.org/qjjdjdjjd/HAKFKAKAKSJJDJDEJJWWKIJXHBS/raw/branch/main/Flingingstuff"
 };
 const moduleCache = {};
 
@@ -323,12 +323,25 @@ const UPDATE_EVERY = 5000;   // ms giữa các lần kiểm tra cập nhật
 const sessions = new Map();  // "room|user" -> trạng thái tin nhắn Discord
 let dmChannelId = null;
 
-function discordApi(method, path, body) {
-  return fetch("https://discord.com/api/v10" + path, {
+async function discordApi(method, path, body) {
+  const res = await fetch("https://discord.com/api/v10" + path, {
     method,
-    headers: { "Content-Type": "application/json", Authorization: "Bot " + DISCORD_TOKEN },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bot " + DISCORD_TOKEN,
+    },
     body: body ? JSON.stringify(body) : undefined,
   });
+
+  if (res.status === 429) {
+    const headers = Object.fromEntries(res.headers.entries());
+    const data = await res.text();
+
+    console.error("Discord 429 Headers:", headers);
+    console.error("Discord 429 Body:", data);
+  }
+
+  return res;
 }
 
 async function getDmChannel() {
