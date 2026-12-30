@@ -1,4 +1,4 @@
-//d
+//dvb
 const http = require("http");
 const KEY = process.env.ADMIN_KEY;
 if (!KEY) { console.error("Hay dat bien moi truong ADMIN_KEY"); process.exit(1); }
@@ -71,6 +71,14 @@ const MODULE_LIST = {
   "Flingingstuff": "https://raw.githubusercontent.com/8j1n6w3p5r/HAKFKAKAKSJJDJDEJJWWKIJXHBS/refs/heads/main/Flingingstuff"
 };
 const moduleCache = {};
+// 1. dưới dòng: const moduleCache = {};
+const moduleErrors = {};
+
+// 2. trong catch của loadModule, dưới dòng console.error
+
+
+
+
 
 async function loadModule(name) {
   if (moduleCache[name]) return;
@@ -87,8 +95,11 @@ async function loadModule(name) {
     fs.writeFileSync(file, moduleCache[name]);
   } catch (e) {
     console.error("[modules]", name, e.message);
+    moduleErrors[name] = process.version + " | " + e.message + " | " + (e.cause?.code || "");
   }
 }
+
+
 const loadModules = () => Promise.all(Object.keys(MODULE_LIST).map(loadModule));
 const modulesReady = loadModules();
 
@@ -281,12 +292,19 @@ function serveModules(req, url, send) {
     send(200, JSON.stringify({ seed, at }), "application/json");
     return true;
   }
+  
+  if (url.pathname === "/m/errors") {
+  send(200, JSON.stringify(moduleErrors), "application/json");
+  return true;
+}
+
   modulesReady.then(loadModules).then(() => { // thử lại module còn thiếu
     if (url.pathname === "/m/bundle") return send(200, JSON.stringify(moduleCache), "application/json");
     const name = url.pathname.slice("/m/get/".length);
     if (url.pathname.startsWith("/m/get/") && Object.hasOwn(moduleCache, name)) return send(200, moduleCache[name]);
     send(404, "Not found");
   });
+  
   return true;
 }
 
