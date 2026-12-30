@@ -1,4 +1,4 @@
-//dvb
+//d
 const http = require("http");
 const KEY = process.env.ADMIN_KEY;
 if (!KEY) { console.error("Hay dat bien moi truong ADMIN_KEY"); process.exit(1); }
@@ -88,9 +88,17 @@ async function loadModule(name) {
       moduleCache[name] = fs.readFileSync(file, "utf8");
       return;
     }
-    const res = await fetch(MODULE_LIST[name], { signal: AbortSignal.timeout(15000) });
+    const url = MODULE_LIST[name];
+    let res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) {
+      const mirror = url
+        .replace("raw.githubusercontent.com/", "cdn.jsdelivr.net/gh/")
+        .replace("/refs/heads/main/", "@main/");
+      res = await fetch(mirror, { signal: AbortSignal.timeout(15000) });
+    }
     if (!res.ok) throw new Error("HTTP " + res.status);
     moduleCache[name] = await res.text();
+    delete moduleErrors[name];
     fs.mkdirSync(MODULE_DIR, { recursive: true });
     fs.writeFileSync(file, moduleCache[name]);
   } catch (e) {
