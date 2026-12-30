@@ -1,4 +1,4 @@
-//d
+//dhd
 const http = require("http");
 const KEY = process.env.ADMIN_KEY;
 if (!KEY) { console.error("Hay dat bien moi truong ADMIN_KEY"); process.exit(1); }
@@ -71,14 +71,13 @@ const MODULE_LIST = {
   "Flingingstuff": "https://raw.githubusercontent.com/8j1n6w3p5r/HAKFKAKAKSJJDJDEJJWWKIJXHBS/refs/heads/main/Flingingstuff"
 };
 const moduleCache = {};
-// 1. dưới dòng: const moduleCache = {};
 const moduleErrors = {};
 
-// 2. trong catch của loadModule, dưới dòng console.error
-
-
-
-
+async function download(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.text();
+}
 
 async function loadModule(name) {
   if (moduleCache[name]) return;
@@ -86,27 +85,20 @@ async function loadModule(name) {
   try {
     if (fs.existsSync(file)) {
       moduleCache[name] = fs.readFileSync(file, "utf8");
-      return;
-    }
-    const url = MODULE_LIST[name];
-    let res = await fetch(url, { signal: AbortSignal.timeout(15000) });
-    if (!res.ok) {
-      const mirror = url
+    } else {
+      const url = MODULE_LIST[name];
+      moduleCache[name] = await download(url).catch(() => download(url
         .replace("raw.githubusercontent.com/", "cdn.jsdelivr.net/gh/")
-        .replace("/refs/heads/main/", "@main/");
-      res = await fetch(mirror, { signal: AbortSignal.timeout(15000) });
+        .replace("/refs/heads/main/", "@main/")));
+      fs.mkdirSync(MODULE_DIR, { recursive: true });
+      fs.writeFileSync(file, moduleCache[name]);
     }
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    moduleCache[name] = await res.text();
     delete moduleErrors[name];
-    fs.mkdirSync(MODULE_DIR, { recursive: true });
-    fs.writeFileSync(file, moduleCache[name]);
   } catch (e) {
     console.error("[modules]", name, e.message);
-    moduleErrors[name] = process.version + " | " + e.message + " | " + (e.cause?.code || "");
+    moduleErrors[name] = e.message;
   }
 }
-
 
 const loadModules = () => Promise.all(Object.keys(MODULE_LIST).map(loadModule));
 const modulesReady = loadModules();
