@@ -507,6 +507,7 @@ const TIMING = {
     a60: { onceAt: 680 },
     a90: { min: 90, max: 125, gate: "darkDepths" },
     dread: { min: 140, max: 185, gate: "darkDepths", stopAfterFire: true },
+    multimonster: { min: 20, max: 20, chance: 0.7, boostChance: 50 }, // mỗi 20s roll 1 lần trên server (%), 50% nếu có client bật MultiMonster
   },
   v6: {
     deergod: { min: 280, max: 385 },
@@ -611,6 +612,15 @@ setInterval(() => {
 
       // waitDoor entity: server chỉ báo "hết cooldown", client tự chờ cửa kế
       // tiếp mở (latestRoom.Changed:Wait()) rồi mới thực sự chạy entity.
+      // multimonster: roll ngẫu nhiên 1 lần trên server, mọi client trong phòng nhận cùng kết quả
+      if (t.chance !== undefined) {
+        const boosted = state.boostAt !== undefined && now - state.boostAt < 10;
+        const chance = boosted && t.boostChance !== undefined ? t.boostChance : t.chance;
+        if (Math.random() * 100 >= chance) {
+          state.entities[name] = now + rnd(t);
+          continue;
+        }
+      }
       fireEvent(ver, room, name);
       if (t.onceAt !== undefined || t.stopAfterFire) {
         state.entities[name] = null; // xong vĩnh viễn
@@ -1094,6 +1104,7 @@ const server = http.createServer((req, res) => {
     if (!Object.hasOwn(ENTITIES, ver)) return send(200, "[]", "application/json");
     if (room) {
       ensureRoom(ver, room);
+      if (q("mm") === "1") ensureRoom(ver, room).boostAt = Date.now() / 1000; // client bật MultiMonster: tăng tỉ lệ multimonster cho cả phòng
       const doorRaw = q("door");
       if (doorRaw !== "") {
         const door = Number(doorRaw);
