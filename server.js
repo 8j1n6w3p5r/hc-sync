@@ -79,8 +79,13 @@ async function download(url) {
   return res.text();
 }
 
-async function loadModule(name) {
-  if (moduleCache[name]) return;
+const modulePending = {};
+function loadModule(name) { // nhiều request cùng lúc chỉ tải 1 lần
+  if (moduleCache[name]) return Promise.resolve();
+  return modulePending[name] ||= fetchModule(name).finally(() => delete modulePending[name]);
+}
+
+async function fetchModule(name) {
   const file = path.join(MODULE_DIR, name + ".lua");
   try {
     if (fs.existsSync(file)) {
@@ -267,10 +272,88 @@ function serveCease(url, send) {
 
 
 
+// ===== CACHE ASSET (audio) =====
+// Nguồn bền vững là GitHub; đĩa chỉ là cache, mất (restart/redeploy) thì tự tải lại.
+// Có Render Persistent Disk thì đặt ASSET_DIR trỏ vào đó để khỏi tải lại.
+const crypto = require("crypto");
+const ASSET_DIR = process.env.ASSET_DIR || path.join(__dirname, "assets");
+const RAW1 = "https://github.com/8j1n6w3p5r/random/raw/refs/heads/main/";
+const RAW2 = "https://github.com/lynguyen26031993-design/-u/raw/refs/heads/main/";
+const ASSETS = { // đổi file trên GitHub mà giữ nguyên link thì tăng v
+  limbo_storm: { v: 1, url: RAW1 + "limbo%20ambience%20riser%202.mp3%20(1).mp3?raw=true" },
+  limbo_theme: { v: 1, url: RAW1 + "limbo%20ambience%20storm%205.mp3%20(1).mp3?raw=true" },
+  limbo_boom:  { v: 1, url: RAW2 + "RBX5AE5DD518C784E99ADDB726A77ACB606.mp3.mp3?raw=true" },
+  limbo_death: { v: 1, url: RAW2 + "Oblivion_Death.mp3?raw=true" },
+};
+const MAX_ASSET = 20 * 1024 * 1024;
+const assetCache = new Map(); // key -> { data, sha }
+const assetPending = new Map(); // key -> Promise (gộp các request trùng)
+
+const sha256 = b => crypto.createHash("sha256").update(b).digest("hex");
+const isMp3 = b => b.length > 200 && b.length <= MAX_ASSET &&
+  (b.subarray(0, 3).toString() === "ID3" || b[0] === 0xFF);
+const assetKey = name => name + "-v" + ASSETS[name].v + "-" + sha256(ASSETS[name].url).slice(0, 8);
+
+async function buildAsset(name, key) {
+  const file = path.join(ASSET_DIR, key + ".mp3");
+  try {
+    const data = await fs.promises.readFile(file);
+    const sha = (await fs.promises.readFile(file + ".sha256", "utf8")).trim();
+    if (isMp3(data) && sha256(data) === sha) return { data, sha };
+    console.error("[assets] cache hong, tai lai", name);
+  } catch {} // chưa có cache
+
+  const res = await fetch(ASSETS[name].url, { signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  if (Number(res.headers.get("content-length")) > MAX_ASSET) throw new Error("File qua lon");
+  const data = Buffer.from(await res.arrayBuffer());
+  if (!isMp3(data)) throw new Error("Khong phai mp3");
+  const sha = sha256(data);
+  try { // ghi qua file tạm để không bao giờ để lại file dở dang
+    await fs.promises.mkdir(ASSET_DIR, { recursive: true });
+    await fs.promises.writeFile(file + ".tmp", data);
+    await fs.promises.rename(file + ".tmp", file);
+    await fs.promises.writeFile(file + ".sha256", sha);
+  } catch (e) { console.error("[assets] khong ghi duoc dia", e.message); }
+  return { data, sha };
+}
+
+function getAsset(name) {
+  const key = assetKey(name);
+  if (assetCache.has(key)) return Promise.resolve(assetCache.get(key));
+  if (!assetPending.has(key)) {
+    assetPending.set(key, buildAsset(name, key)
+      .then(a => { assetCache.set(key, a); return a; })
+      .finally(() => assetPending.delete(key)));
+  }
+  return assetPending.get(key);
+}
+
+// GET /m/asset/manifest và /m/asset/<tên>
+function serveAsset(url, send) {
+  const name = url.pathname.slice("/m/asset/".length);
+  if (name === "manifest") {
+    const list = Object.fromEntries(Object.keys(ASSETS).map(n => {
+      const a = assetCache.get(assetKey(n));
+      return [n, { v: ASSETS[n].v, cached: !!a, size: a?.data.length, sha256: a?.sha }];
+    }));
+    return send(200, JSON.stringify(list), "application/json");
+  }
+  if (!Object.hasOwn(ASSETS, name)) return send(404, "Not found");
+  getAsset(name).then(a => {
+    send.res.writeHead(200, { "Content-Type": "audio/mpeg", "Content-Length": a.data.length, "ETag": '"' + a.sha + '"' });
+    send.res.end(a.data);
+  }).catch(e => { console.error("[assets]", name, e.message); send(503, "Asset unavailable"); });
+}
+
 // GET /m/bundle và /m/get/<tên>. Trả về true nếu đã xử lý request.
 function serveModules(req, url, send) {
   if (req.method !== "GET" || !url.pathname.startsWith("/m/")) return false;
   // Trong serveModules, dán NGAY SAU dòng: if (req.method !== "GET" ...) return false;
+  if (url.pathname.startsWith("/m/asset/")) {
+    serveAsset(url, send);
+    return true;
+  }
   if (url.pathname.startsWith("/m/cease/")) {
     serveCease(url, send);
     return true;
