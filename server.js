@@ -1,4 +1,4 @@
-//dhd
+//dhdh
 const http = require("http");
 const KEY = process.env.ADMIN_KEY;
 if (!KEY) { console.error("Hay dat bien moi truong ADMIN_KEY"); process.exit(1); }
@@ -277,12 +277,12 @@ function serveCease(url, send) {
 // Có Render Persistent Disk thì đặt ASSET_DIR trỏ vào đó để khỏi tải lại.
 const crypto = require("crypto");
 const ASSET_DIR = process.env.ASSET_DIR || path.join(__dirname, "assets");
-const RAW1 = "https://github.com/8j1n6w3p5r/random/raw/refs/heads/main/";
+const RAW1 = "https://github.com/8j1n6w3p5r/vojdhdncckoksjdfjjc/raw/refs/heads/main/";
 const RAW2 = "https://github.com/lynguyen26031993-design/-u/raw/refs/heads/main/";
 const ASSETS = { // đổi file trên GitHub mà giữ nguyên link thì tăng v
-  limbo_storm: { v: 1, url: RAW1 + "limbo%20ambience%20riser%202.mp3%20(1).mp3?raw=true" },
-  limbo_theme: { v: 1, url: RAW1 + "limbo%20ambience%20storm%205.mp3%20(1).mp3?raw=true" },
-  limbo_boom:  { v: 1, url: RAW2 + "RBX5AE5DD518C784E99ADDB726A77ACB606.mp3.mp3?raw=true" },
+  ckslkfkkfjfjd: { v: 1, url: RAW1 + "limbo%20ambience%20riser%202.mp3%20(1).mp3?raw=true" },
+  cidijdjnbxh: { v: 1, url: RAW1 + "limbo%20ambience%20storm%205.mp3%20(1).mp3?raw=true" },
+  chjsjdjnfnxjsj:  { v: 1, url: RAW2 + "RBX5AE5DD518C784E99ADDB726A77ACB606.mp3.mp3?raw=true" },
   limbo_death: { v: 1, url: RAW2 + "Oblivion_Death.mp3?raw=true" },
 };
 const MAX_ASSET = 20 * 1024 * 1024;
